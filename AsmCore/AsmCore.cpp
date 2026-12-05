@@ -53,22 +53,22 @@ namespace {
                 mov edx, kIdx
                 mov ebx, keyLen
 
-            enc_loop:
+                enc_loop :
                 mov al, [esi]
-                xor al, [edi + edx]
-                rol al, 3
-                mov [esi], al
+                    xor al, [edi + edx]
+                    rol al, 3
+                    mov[esi], al
 
-                inc esi
-                inc edx
-                cmp edx, ebx
-                jl enc_next
-                xor edx, edx
+                    inc esi
+                    inc edx
+                    cmp edx, ebx
+                    jl enc_next
+                    xor edx, edx
 
-            enc_next:
+                    enc_next :
                 dec ecx
-                jnz enc_loop
-                mov kIdx, edx
+                    jnz enc_loop
+                    mov kIdx, edx
             }
         }
         else {
@@ -79,22 +79,22 @@ namespace {
                 mov edx, kIdx
                 mov ebx, keyLen
 
-            dec_loop:
+                dec_loop :
                 mov al, [esi]
-                ror al, 3
-                xor al, [edi + edx]
-                mov [esi], al
+                    ror al, 3
+                    xor al, [edi + edx]
+                    mov[esi], al
 
-                inc esi
-                inc edx
-                cmp edx, ebx
-                jl dec_next
-                xor edx, edx
+                    inc esi
+                    inc edx
+                    cmp edx, ebx
+                    jl dec_next
+                    xor edx, edx
 
-            dec_next:
+                    dec_next :
                 dec ecx
-                jnz dec_loop
-                mov kIdx, edx
+                    jnz dec_loop
+                    mov kIdx, edx
             }
         }
         keyIdx = kIdx;
@@ -161,29 +161,29 @@ namespace {
             mov ecx, n
             dec ecx                         // ECX = chỉ số cuối của lượt hiện tại
 
-        bubble_pass:
+            bubble_pass :
             xor edi, edi                    // EDI = đã đổi chỗ hay chưa
-            xor edx, edx                    // EDX = i
+                xor edx, edx                    // EDX = i
 
-        bubble_pair:
+                bubble_pair :
             mov eax, [esi + edx * 4]
-            mov ebx, [esi + edx * 4 + 4]
-            cmp eax, ebx
-            jle bubble_next                 // So sánh số nguyên có dấu
-            mov [esi + edx * 4], ebx
-            mov [esi + edx * 4 + 4], eax
-            mov edi, 1
+                mov ebx, [esi + edx * 4 + 4]
+                cmp eax, ebx
+                jle bubble_next                 // So sánh số nguyên có dấu
+                mov[esi + edx * 4], ebx
+                mov[esi + edx * 4 + 4], eax
+                mov edi, 1
 
-        bubble_next:
+                bubble_next:
             inc edx
-            cmp edx, ecx
-            jl bubble_pair
-            test edi, edi
-            jz bubble_done
-            dec ecx
-            jnz bubble_pass
+                cmp edx, ecx
+                jl bubble_pair
+                test edi, edi
+                jz bubble_done
+                dec ecx
+                jnz bubble_pass
 
-        bubble_done:
+                bubble_done :
         }
     }
 
@@ -209,37 +209,37 @@ namespace {
             mov edi, n
             shr edi, 1                      // EDI = gap
 
-        shell_gap:
+            shell_gap:
             mov ecx, edi                    // ECX = i
 
-        shell_item:
+                shell_item :
             mov ebx, [esi + ecx * 4]        // EBX = giá trị cần chèn
-            mov edx, ecx                    // EDX = j
+                mov edx, ecx                    // EDX = j
 
-        shell_shift:
+                shell_shift :
             cmp edx, edi
-            jl shell_insert
-            mov eax, edx
-            sub eax, edi                    // EAX = j - gap
-            cmp [esi + eax * 4], ebx
-            jle shell_insert
-            mov eax, [esi + eax * 4]
-            mov [esi + edx * 4], eax
-            sub edx, edi
-            jmp shell_shift
+                jl shell_insert
+                mov eax, edx
+                sub eax, edi                    // EAX = j - gap
+                mov eax, [esi + eax * 4]        // EAX = arr[j - gap]
+                cmp eax, ebx
+                jle shell_insert
+                mov[esi + edx * 4], eax
+                sub edx, edi
+                jmp shell_shift
 
-        shell_insert:
-            mov [esi + edx * 4], ebx
-            inc ecx
-            cmp ecx, n
-            jl shell_item
-            shr edi, 1
-            jnz shell_gap
+                shell_insert :
+            mov[esi + edx * 4], ebx
+                inc ecx
+                cmp ecx, n
+                jl shell_item
+                shr edi, 1
+                jnz shell_gap
         }
     }
 
     int RunSort(int* arr, int n, int algoType, double* elapsedMs,
-                SortFunction bubbleSort, SortFunction shellSort)
+        SortFunction bubbleSort, SortFunction shellSort)
     {
         if (elapsedMs) *elapsedMs = 0.0;
         if (n < 0 || (!arr && n > 0) || (algoType != BUBBLE_SORT && algoType != SHELL_SORT)) {
@@ -255,31 +255,31 @@ namespace {
 }
 
 extern "C" {
-    int __cdecl ProcessFileCPP(
+    __declspec(dllexport) int __cdecl ProcessFileCPP(
         const wchar_t* inPath, const wchar_t* outPath,
         const unsigned char* key, int keyLen, int mode, double* elapsedMs)
     {
         return RunFilePipeline(inPath, outPath, key, keyLen, mode, elapsedMs, TransformBufferCPP);
     }
 
-    int __cdecl ProcessFileASM(
+    __declspec(dllexport) int __cdecl ProcessFileASM(
         const wchar_t* inPath, const wchar_t* outPath,
         const unsigned char* key, int keyLen, int mode, double* elapsedMs)
     {
         return RunFilePipeline(inPath, outPath, key, keyLen, mode, elapsedMs, TransformBufferASM);
     }
 
-    int __cdecl SortArrayCPP(int* arr, int n, int algoType, double* elapsedMs)
+    __declspec(dllexport) int __cdecl SortArrayCPP(int* arr, int n, int algoType, double* elapsedMs)
     {
         return RunSort(arr, n, algoType, elapsedMs, BubbleSortCPP, ShellSortCPP);
     }
 
-    int __cdecl SortArrayASM(int* arr, int n, int algoType, double* elapsedMs)
+    __declspec(dllexport) int __cdecl SortArrayASM(int* arr, int n, int algoType, double* elapsedMs)
     {
         return RunSort(arr, n, algoType, elapsedMs, BubbleSortASM, ShellSortASM);
     }
 
-    int __cdecl BinarySearchASM(const int* arr, int n, int target, double* elapsedMs)
+    __declspec(dllexport) int __cdecl BinarySearchASM(const int* arr, int n, int target, double* elapsedMs)
     {
         if (elapsedMs) *elapsedMs = 0.0;
         if (!arr || n <= 0) return -1;
@@ -292,30 +292,30 @@ extern "C" {
             xor ecx, ecx                    // ECX = đầu khoảng tìm kiếm (bao gồm)
             mov edx, n                      // EDX = cuối khoảng (không bao gồm)
 
-        search_loop:
+            search_loop :
             cmp ecx, edx
-            jge search_check
-            mov eax, edx
-            sub eax, ecx
-            shr eax, 1
-            add eax, ecx                    // mid = left + (right - left) / 2
-            cmp [esi + eax * 4], ebx
-            jl search_right
-            mov edx, eax                    // Tìm tiếp bên trái để lấy vị trí đầu tiên
-            jmp search_loop
+                jge search_check
+                mov eax, edx
+                sub eax, ecx
+                shr eax, 1
+                add eax, ecx                    // mid = left + (right - left) / 2
+                cmp[esi + eax * 4], ebx
+                jl search_right
+                mov edx, eax                    // Tìm tiếp bên trái để lấy vị trí đầu tiên
+                jmp search_loop
 
-        search_right:
+                search_right :
             lea ecx, [eax + 1]
-            jmp search_loop
+                jmp search_loop
 
-        search_check:
+                search_check :
             cmp ecx, n
-            jge search_done
-            cmp [esi + ecx * 4], ebx
-            jne search_done
-            mov index, ecx
+                jge search_done
+                cmp[esi + ecx * 4], ebx
+                jne search_done
+                mov index, ecx
 
-        search_done:
+                search_done :
         }
         if (elapsedMs) *elapsedMs = std::chrono::duration<double, std::milli>(Clock::now() - start).count();
         return index;
